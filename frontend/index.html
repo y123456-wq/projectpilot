@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Research Agent Team</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --text: #1d2636;
+      --muted: #607086;
+      --line: #dbe3ee;
+      --brand: #2563eb;
+      --brand-dark: #1d4ed8;
+      --ok: #14804a;
+      --warn: #b45309;
+      --danger: #b42318;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      background: #111827;
+      color: #fff;
+      padding: 24px;
+      border-bottom: 4px solid var(--brand);
+    }
+
+    .header-inner, main {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    main { padding: 24px; }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+
+    input {
+      width: 100%;
+      height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 0 12px;
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    button {
+      height: 44px;
+      border: 0;
+      border-radius: 6px;
+      padding: 0 18px;
+      background: var(--brand);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      min-width: 112px;
+    }
+
+    button:hover { background: var(--brand-dark); }
+    button:disabled { opacity: 0.62; cursor: not-allowed; }
+
+    .status-line {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .examples {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .example-button {
+      height: 32px;
+      min-width: auto;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .example-button:hover {
+      background: #eef4ff;
+      border-color: var(--brand);
+      color: var(--brand-dark);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+
+    .value-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .value-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+
+    .value-card strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    .value-card span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 17px;
+    }
+
+    .trace-list, .cards {
+      display: grid;
+      gap: 12px;
+    }
+
+    .trace-item, .info-item {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 10px;
+      background: #f8fafc;
+      line-height: 1.55;
+    }
+
+    .trace-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      border-radius: 999px;
+      padding: 0 8px;
+      font-size: 12px;
+      color: #fff;
+      background: var(--ok);
+    }
+
+    .detail, .small {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+      margin-top: 6px;
+    }
+
+    .item-blue { border-left: 3px solid var(--brand); }
+    .item-green { border-left: 3px solid var(--ok); }
+    .item-warn { border-left: 3px solid var(--warn); }
+
+    .report {
+      line-height: 1.75;
+      color: #263244;
+    }
+
+    .report h2 {
+      margin-top: 18px;
+      padding-top: 4px;
+      border-top: 1px solid var(--line);
+    }
+
+    .empty {
+      color: var(--muted);
+      line-height: 1.7;
+      padding: 20px 0;
+    }
+
+    .error {
+      margin-top: 16px;
+      color: var(--danger);
+      border: 1px solid #f3b6b0;
+      background: #fff5f5;
+      border-radius: 8px;
+      padding: 12px;
+      display: none;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 10px;
+      background: #f8fafc;
+    }
+
+    .metric-value {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 900px) {
+      .toolbar, .grid, .value-grid { grid-template-columns: 1fr; }
+      button { width: 100%; }
+      .metrics { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <h1>Research Agent Team</h1>
+      <p class="subtitle">A practical Python multi-agent research assistant with workflow, tools, memory, evaluation, and action planning.</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="toolbar">
+      <div>
+        <input id="queryInput" value="How can I build a portfolio-ready AI agent project in one week?" maxlength="500" />
+        <div id="statusLine" class="status-line">Connecting to backend...</div>
+        <div class="examples">
+          <button class="example-button" type="button" data-query="How can I build a portfolio-ready AI agent project in one week?">Portfolio agent</button>
+          <button class="example-button" type="button" data-query="Why do AI agent systems need planning, tools, memory, and evaluation?">Agent architecture</button>
+          <button class="example-button" type="button" data-query="How can a RAG or agent application be evaluated for reliability?">Reliability eval</button>
+        </div>
+      </div>
+      <button id="runButton" type="button">Run Agent</button>
+    </section>
+
+    <div id="errorBox" class="error"></div>
+
+    <section class="value-grid">
+      <div class="value-card">
+        <strong>Course-ready</strong>
+        <span>Stable local demo, run scripts, tests, and Who/Why/What/How delivery docs.</span>
+      </div>
+      <div class="value-card">
+        <strong>Portfolio-ready</strong>
+        <span>Shows agent workflow, memory, tools, traces, eval scores, and backend APIs.</span>
+      </div>
+      <div class="value-card">
+        <strong>Interview-ready</strong>
+        <span>Easy to explain: Agent decides, Tool executes, Eval scores, Report summarizes.</span>
+      </div>
+    </section>
+
+    <section class="grid">
+      <aside class="panel">
+        <h2>Agent Trace</h2>
+        <div id="traceList" class="trace-list">
+          <div class="empty">Run a question to inspect each workflow step.</div>
+        </div>
+      </aside>
+
+      <div class="cards">
+        <section class="panel">
+          <h2>Run Metrics</h2>
+          <div class="metrics">
+            <div class="metric">
+              <div id="modeValue" class="metric-value">-</div>
+              <div class="metric-label">mode</div>
+            </div>
+            <div class="metric">
+              <div id="scoreValue" class="metric-value">-</div>
+              <div class="metric-label">quality score</div>
+            </div>
+            <div class="metric">
+              <div id="memoryValue" class="metric-value">-</div>
+              <div class="metric-label">memory hits</div>
+            </div>
+            <div class="metric">
+              <div id="timeValue" class="metric-value">-</div>
+              <div class="metric-label">latency</div>
+            </div>
+          </div>
+          <div id="workflowBox" class="empty">Waiting for workflow metadata.</div>
+        </section>
+
+        <section class="panel">
+          <h2>Memory</h2>
+          <div id="memoryBox" class="empty">Waiting for memory retrieval.</div>
+        </section>
+
+        <section class="panel">
+          <h2>Research Plan</h2>
+          <div id="planBox" class="empty">Waiting for plan.</div>
+        </section>
+
+        <section class="panel">
+          <h2>Tool Calls</h2>
+          <div id="toolBox" class="empty">Waiting for tool calls.</div>
+        </section>
+
+        <section class="panel">
+          <h2>Evidence</h2>
+          <div id="evidenceBox" class="empty">Waiting for evidence.</div>
+        </section>
+
+        <section class="panel">
+          <h2>Evaluation</h2>
+          <div id="evaluationBox" class="empty">Waiting for evaluation scores.</div>
+        </section>
+
+        <section class="panel">
+          <h2>Action Plan</h2>
+          <div id="actionBox" class="empty">Waiting for actionable next steps.</div>
+        </section>
+
+        <section class="panel">
+          <h2>Final Report</h2>
+          <div id="reportBox" class="report empty">Waiting for report.</div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const queryInput = document.getElementById("queryInput");
+    const runButton = document.getElementById("runButton");
+    const statusLine = document.getElementById("statusLine");
+    const errorBox = document.getElementById("errorBox");
+    const traceList = document.getElementById("traceList");
+    const modeValue = document.getElementById("modeValue");
+    const scoreValue = document.getElementById("scoreValue");
+    const memoryValue = document.getElementById("memoryValue");
+    const timeValue = document.getElementById("timeValue");
+    const workflowBox = document.getElementById("workflowBox");
+    const memoryBox = document.getElementById("memoryBox");
+    const planBox = document.getElementById("planBox");
+    const toolBox = document.getElementById("toolBox");
+    const evidenceBox = document.getElementById("evidenceBox");
+    const evaluationBox = document.getElementById("evaluationBox");
+    const actionBox = document.getElementById("actionBox");
+    const reportBox = document.getElementById("reportBox");
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function renderMarkdown(text) {
+      return escapeHtml(text)
+        .replace(/^## (.*)$/gm, "<h2>$1</h2>")
+        .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+        .replace(/^- (.*)$/gm, "<div class=\"info-item item-blue\">$1</div>")
+        .replace(/\n\n/g, "<br><br>")
+        .replace(/\n/g, "<br>");
+    }
+
+    async function checkStatus() {
+      try {
+        const response = await fetch("/api/status");
+        const data = await response.json();
+        statusLine.textContent = data.llm_enabled
+          ? `Backend connected. LLM mode: ${data.model}`
+          : "Backend connected. Running in stable local-demo mode.";
+      } catch (error) {
+        statusLine.textContent = "Backend is not reachable. Start the FastAPI server first.";
+      }
+    }
+
+    function setLoading(loading) {
+      runButton.disabled = loading;
+      runButton.textContent = loading ? "Running..." : "Run Agent";
+    }
+
+    function renderItems(target, items, cssClass, renderer) {
+      target.className = "";
+      target.innerHTML = items.map(item => `<div class="info-item ${cssClass}">${renderer(item)}</div>`).join("");
+    }
+
+    function renderResult(data) {
+      modeValue.textContent = data.mode;
+      scoreValue.textContent = data.evaluation.overall_score;
+      memoryValue.textContent = data.memory.used_items.length;
+      timeValue.textContent = `${data.elapsed_ms} ms`;
+
+      traceList.innerHTML = data.trace.map(step => `
+        <div class="trace-item">
+          <div class="trace-title">
+            <span>${escapeHtml(step.agent)}</span>
+            <span class="badge">${escapeHtml(step.status)}</span>
+          </div>
+          <div class="detail">${escapeHtml(step.detail)}</div>
+        </div>
+      `).join("");
+
+      workflowBox.className = "";
+      workflowBox.innerHTML = `
+        <div class="info-item item-blue">
+          <strong>${escapeHtml(data.workflow.id)}</strong>
+          <div class="small">${escapeHtml(data.workflow.style)}</div>
+          <div class="small">${escapeHtml(data.workflow.nodes.join(" -> "))}</div>
+        </div>
+      `;
+
+      renderItems(memoryBox, data.memory.used_items, "item-warn", item => `
+        <strong>${escapeHtml(item.title)}</strong>
+        <div>${escapeHtml(item.note)}</div>
+        <div class="small">${escapeHtml(item.kind)} · relevance ${escapeHtml(item.relevance)}</div>
+      `);
+
+      renderItems(planBox, data.subtopics, "item-blue", item => escapeHtml(item));
+
+      renderItems(toolBox, data.tool_calls, "item-blue", item => `
+        <strong>${escapeHtml(item.tool)}</strong>
+        <div>results: ${escapeHtml(item.result_count)} · latency: ${escapeHtml(item.latency_ms)} ms</div>
+        <div class="small">schema: ${escapeHtml(JSON.stringify(item.input_schema))}</div>
+      `);
+
+      renderItems(evidenceBox, data.evidence, "item-green", item => `
+        <strong>${escapeHtml(item.title)}</strong>
+        <div>${escapeHtml(item.snippet)}</div>
+        <div class="small">${escapeHtml(item.source)} · confidence ${escapeHtml(item.confidence)}</div>
+      `);
+
+      renderItems(evaluationBox, data.evaluation.criteria, "item-green", item => `
+        <strong>${escapeHtml(item.name)}: ${escapeHtml(item.score)}</strong>
+        <div>${escapeHtml(item.reason)}</div>
+      `);
+
+      renderItems(actionBox, data.action_plan, "item-warn", item => `
+        <strong>${escapeHtml(item.title)}</strong>
+        <div>${escapeHtml(item.detail)}</div>
+        <div class="small">owner: ${escapeHtml(item.owner)} · effort: ${escapeHtml(item.effort)}</div>
+      `);
+
+      reportBox.className = "report";
+      reportBox.innerHTML = renderMarkdown(data.report);
+    }
+
+    async function runResearch() {
+      const query = queryInput.value.trim();
+      if (query.length < 2) {
+        queryInput.focus();
+        return;
+      }
+
+      errorBox.style.display = "none";
+      setLoading(true);
+      traceList.innerHTML = "<div class=\"empty\">Agent workflow is running...</div>";
+
+      try {
+        const response = await fetch("/api/research", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query })
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.detail || "Request failed.");
+        }
+        renderResult(data);
+      } catch (error) {
+        errorBox.textContent = `Run failed: ${error.message}`;
+        errorBox.style.display = "block";
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    runButton.addEventListener("click", runResearch);
+    document.querySelectorAll("[data-query]").forEach(button => {
+      button.addEventListener("click", () => {
+        queryInput.value = button.dataset.query;
+        queryInput.focus();
+      });
+    });
+    queryInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        runResearch();
+      }
+    });
+
+    checkStatus();
+  </script>
+</body>
+</html>
