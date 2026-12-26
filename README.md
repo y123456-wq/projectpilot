@@ -120,3 +120,16 @@ Research Agent Team: Built a Python multi-agent AI research assistant with FastA
 - Day 5: Improve evaluation criteria.
 - Day 6: Record a demo video and capture screenshots.
 - Day 7: Practice Q&A and polish the README.
+
+## 开源与验证
+
+### 本地复现
+
+- `pip install -r requirements.txt`
+- `python -m unittest discover -s tests -v`
+
+持续集成配置见本仓库 Actions 页。
+
+### 适用边界
+
+基于 FastAPI + Pydantic 的项目材料整理工作流工具；无 API Key 时走本地确定性回退。
